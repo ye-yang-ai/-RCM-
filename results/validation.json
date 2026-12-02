@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "runs_checked": 43,
+  "accepted_state_constraints_checked": true,
+  "rejected_steps": 0,
+  "scope": "Discrete-time geometry, box, rate limits and finite values; not continuous-time or hardware validation."
+}

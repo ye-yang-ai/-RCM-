@@ -1,0 +1,21 @@
+{
+  "approved_scheme": "A",
+  "methods": {
+    "tracking": {
+      "label": "M1 仅跟踪",
+      "hex": "#2563EB"
+    },
+    "penalty": {
+      "label": "M2 有限惩罚",
+      "hex": "#EA580C"
+    },
+    "hard": {
+      "label": "M3 显式约束",
+      "hex": "#16A34A"
+    },
+    "smooth": {
+      "label": "M4 约束加平滑",
+      "hex": "#9333EA"
+    }
+  }
+}

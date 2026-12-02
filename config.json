@@ -1,0 +1,14 @@
+{
+  "length_m": 0.24,
+  "dt_s": 0.04,
+  "duration_s": 8.0,
+  "translation_speed_m_s": 0.08,
+  "angular_speed_rad_s": 0.9,
+  "smooth_weight": 2.0,
+  "effort_weight": 0.02,
+  "penalty_weight": 20.0,
+  "noise_std_m": 0.0008,
+  "seed": 42,
+  "max_iterations": 100,
+  "solver_ftol": 1e-11
+}

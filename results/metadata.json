@@ -1,0 +1,40 @@
+{
+  "created_utc": "2026-11-13T09:58:28.267439+00:00",
+  "config": {
+    "length_m": 0.24,
+    "dt_s": 0.04,
+    "duration_s": 8.0,
+    "translation_speed_m_s": 0.08,
+    "angular_speed_rad_s": 0.9,
+    "smooth_weight": 2.0,
+    "effort_weight": 0.02,
+    "penalty_weight": 20.0,
+    "noise_std_m": 0.0008,
+    "seed": 42,
+    "max_iterations": 100,
+    "solver_ftol": 1e-11
+  },
+  "quick": false,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "source_sha256": {
+    "config.json": "d1970d40c724470b99395aaa2b6f43a66673082db14c15cf70233b8ecad55140",
+    "rcm_sim\\__init__.py": "431a348282f55810cf29d028bf9b960155fdaa49953c2da55a5182a72097a3de",
+    "rcm_sim\\animation.py": "6c9f4a0d48f3910fc00d1bbf8aec06ca4c0197cf3837fdb8ee47d6f17c495a98",
+    "rcm_sim\\experiments.py": "44b4360d6ccbb0d72c5fd2a25cde3b9e55574978c688cd2527480cc83c2bc126",
+    "rcm_sim\\model.py": "dda225d1df667650bccdc53bc6a0a8b522086f9b1bfade91a74d0001556157f6",
+    "rcm_sim\\plotting.py": "47072fb62b697a0f8db9311c93a595b219f18083920e11805eedaf236236ad26",
+    "run_experiments.py": "fc0631684e4bc8a99aca67372533d3c4c0f7a09371163ae305f216ba12f5ba58",
+    "viewer_template.html": "d7f1c0ece6084c54dba4f38da72d7f45927e901231628066cacb2eb54cbb7994"
+  },
+  "failure_log": [],
+  "references": [
+    "https://www.diag.uniroma1.it/~labrob/pub/papers/ICRA13_RCM.pdf",
+    "https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html"
+  ]
+}

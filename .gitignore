@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.qa/
+
+# Local build and editor artifacts
+*.tmp
+*.bak
+*.log
+.build/
+paper/.build/
+ppt/.build/
+
+# Large local deliverables and source documents
+paper/*.doc
+paper/*.docx
+paper/*.pdf
+paper/
+ppt/
+AGENTS.md
+
+# Optional local viewers generated outside the reproducible pipeline
+器械变量可视化_离线版.html
+器械运动交互演示_离线版.html
+
+# Generated raw data and media can be regenerated with run_experiments.py
+results/raw/
+results/sweeps/
+results/animations/
+results/figures/
+results/report.html

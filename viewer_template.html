@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切口约束下的器械运动 · 仿真实验室</title>
+<style>
+:root{color-scheme:light;--ink:#17333b;--muted:#60767c;--paper:#f4f7f6;--line:#dce6e3;--teal:#176f77;--tracking:#2563EB;--penalty:#EA580C;--hard:#16A34A;--smooth:#9333EA}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei","Segoe UI",sans-serif}main{max-width:1240px;margin:auto;padding:36px 28px 64px}h1{font-size:30px;letter-spacing:-.6px;line-height:1.3;margin:8px 0 12px}h2{font-size:20px;margin:0 0 16px}h3{font-size:16px;margin:0 0 8px}p{margin:0 0 12px}.eyebrow{font-size:12px;letter-spacing:2px;color:var(--teal);font-weight:700}.lead{color:var(--muted);max-width:850px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.section{margin-top:24px}.toolbar{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:5px}label,.label{font-size:13px;color:var(--muted)}select,button{font:inherit;border:1px solid #cbd9d5;border-radius:8px;padding:8px 12px;background:white;color:var(--ink)}button{cursor:pointer}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #589ba8;outline-offset:3px}input[type=range]{accent-color:var(--teal);min-width:120px}input[type=checkbox]{accent-color:var(--teal)}.grow{flex:1}.playback{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line);margin-top:16px}.timeline{flex:1;min-width:150px}.time{font-variant-numeric:tabular-nums;min-width:110px}.legend{display:flex;gap:10px 18px;flex-wrap:wrap;margin:16px 0 4px}.legend label{color:var(--ink);display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:20px;margin-top:18px}.scene{height:400px;width:100%;display:block}.chart{height:185px;width:100%;display:block}.chart-wrap+.chart-wrap{margin-top:20px}.caption{color:var(--muted);font-size:12px;margin-top:8px}.metrics{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:500}tr.selected{background:#edf6f4}.note{font-size:13px;color:var(--muted)}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.step-num{font-size:12px;color:var(--teal);font-weight:700;margin-bottom:8px}.steps p{font-size:13px;color:var(--muted);margin:0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}.formula{font-family:Georgia,"Microsoft YaHei",serif;font-size:17px;padding:16px;background:#f2f7f5;border-radius:8px;overflow-wrap:anywhere}li{margin:7px 0}a{color:var(--teal)}.links{display:flex;flex-wrap:wrap;gap:10px 22px}.status{font-size:12px;color:var(--muted)}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}details summary{cursor:pointer;font-weight:600}details>div{padding-top:14px}.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.thumbs img{width:100%;height:auto;display:block}.badge{display:inline-block;font-size:12px;background:#e8f2ef;color:#28635e;border-radius:20px;padding:4px 10px}.spacing{margin-top:16px}
+@media(max-width:850px){.layout,.two-col{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.scene{height:370px}h1{font-size:25px}}
+@media(max-width:520px){main{padding:22px 12px 40px}.panel{padding:16px;border-radius:12px}.steps,.thumbs{grid-template-columns:1fr}.scene{height:340px}.toolbar{gap:10px}.field{max-width:100%}select{max-width:100%;font-size:14px}.chart{height:170px}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">OPTIMIZATION / MEDICAL ROBOTICS</div><h1>切口约束下的器械运动</h1><p class="lead">同一条目标路线，四种优化方法。观察尖端能否跟上目标、器械轴线是否偏离切口，以及平滑要求带来的变化。</p><span class="badge">二维运动学 · 真实求解记录 · 离线播放</span></header>
+<section class="panel section" aria-label="仿真结果播放器">
+<div class="toolbar"><label class="field">实验场景<select id="scenario"></select></label><label class="field">重点观察<select id="focus"></select></label><label class="field">播放速度<select id="speed"><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option></select></label><label><input id="show-observed" type="checkbox"> 显示带噪观测</label></div>
+<div id="legend" class="legend" aria-label="显示方法"></div>
+<div class="layout"><div><canvas id="scene" class="scene" role="img" aria-label="器械运动与目标轨迹，坐标单位毫米">器械运动画布</canvas><p class="caption">虚线为真实目标路线，空心圆为当前目标。实线为器械轴，末端圆点为尖端；背景横线代表体表。y 轴正方向指向体内。</p></div><div><div class="chart-wrap"><h3>尖端跟踪误差 <span class="note">mm</span></h3><canvas id="tracking-chart" class="chart" role="img" aria-label="尖端跟踪误差随时间变化"></canvas></div><div class="chart-wrap"><h3>切口偏移 <span class="note">mm</span></h3><canvas id="rcm-chart" class="chart" role="img" aria-label="切口偏移随时间变化"></canvas></div></div></div>
+<div class="playback"><button id="play" class="primary" type="button">播放</button><button id="rewind" type="button">回到起点</button><input id="timeline" class="timeline" type="range" min="0" value="0" step="1" aria-label="仿真时间步"><span id="time" class="time"></span><span id="pose-status" class="status" aria-live="polite"></span></div>
+<p id="scenario-note" class="note spacing"></p>
+</section>
+<section class="panel section"><h2>本场景的实际计算结果</h2><div class="metrics"><table><thead><tr><th>方法</th><th>跟踪 RMSE / mm</th><th>最大切口偏移 / mm</th><th>速度变化指标</th><th>平均求解 / ms</th><th>拒绝步数</th></tr></thead><tbody id="metrics"></tbody></table></div><p class="caption">跟踪误差相对无噪真实目标计算。速度变化指标是归一化平移与转角速度的相邻变化 RMS；不代表能耗或组织受力。切口偏移为切口点到器械轴线的距离。</p></section>
+<section class="section steps" aria-label="如何理解实验"><div class="panel"><div class="step-num">01 / 描述位置</div><h3>两个平移 + 一个转角</h3><p>器械基点能独立平移、转动。位置由求解器决定，切口并未被预先锁死在几何参数里。</p></div><div class="panel"><div class="step-num">02 / 建立目标</div><h3>跟得准，动得稳</h3><p>跟踪误差衡量尖端离目标多远；平滑项衡量相邻运动增量是否突然变化。</p></div><div class="panel"><div class="step-num">03 / 加入约束</div><h3>让轴线穿过切口</h3><p>所有方法共享位置和速度限制。显式 RCM 方法还要求切口几何残差为零至数值容差。</p></div><div class="panel"><div class="step-num">04 / 比较记录</div><h3>每个时间步都有依据</h3><p>动画读取实际求解后的离散状态。失败时保持上一有效姿态，并记录失败状态。</p></div></section>
+<section class="panel section"><details><summary>模型、方法和实验边界</summary><div class="two-col"><div><h3>优化变量与目标</h3><p class="note">状态为 z = (bₓ/L, bᵧ/L, θ)。器械长 L，方向 u = (sin θ, cos θ)，尖端 p = b + Lu。切口固定在原点。</p><div class="formula">最小化：跟踪误差 + 运动增量代价<br>+ 平滑权重 × 增量变化<br>+ 惩罚权重 × 切口偏移²</div><p class="note spacing">显式约束方法直接要求 n(θ)ᵀb = 0，其中 n = (cos θ, −sin θ)。同时限制切口在器械段的轴向范围内、尖端在体内、基点在体外，以及位姿和每步速度。</p></div><div><h3>四种方法</h3><ul class="note"><li>仅跟踪：不施加 RCM，用于展示约束的作用。</li><li>RCM 惩罚法：有限权重惩罚偏移，通常允许残差。</li><li>RCM 显式约束：将几何条件作为等式约束。</li><li>RCM 约束 + 平滑：在相同显式约束上增加平滑项。</li></ul><p class="note">求解器为 SciPy SLSQP，逐时间步做局部非线性优化。得到的是当前步的数值解，不能据此宣称全局最优轨迹。</p><p class="note">这是三自由度虚拟平台的二维运动学模型，未模拟具体机械臂关节链、动力学、接触力、组织变形或传感器硬件。只在记录的离散时刻检查约束。</p></div></div></details></section>
+<section class="panel section"><details><summary>随机重复实验与参数扫描</summary><div><p class="note">重复实验固定五个噪声种子，每个种子的观测由四种方法共享。参数扫描固定同一组噪声观测，单独改变惩罚权重或平滑权重。</p><div class="metrics"><table><thead><tr><th>方法</th><th>重复次数</th><th>跟踪 RMSE 均值 ± 样本标准差 / mm</th><th>速度变化指标均值</th></tr></thead><tbody id="repeat-metrics"></tbody></table></div><img id="sweep-img" src="figures/parameter_sweep.png" alt="参数扫描：惩罚权重与切口偏移、平滑权重与跟踪及速度变化" style="width:100%;height:auto;margin-top:16px"><p id="quick-note" class="note"></p></div></details></section>
+<section class="panel section"><h2>图表与原始记录</h2><div class="links"><a href="summary.csv" download>主实验汇总 CSV</a><a href="metadata.json" download>环境与参数记录</a><a href="本次结果说明.md">本次结果说明</a><a href="../docs/模型与实验设计.md">完整模型说明</a></div><div class="thumbs spacing"><a id="figure-link" href="figures/arc.png"><img id="figure" src="figures/arc.png" alt="当前场景的四联实验结果图"></a><div><h3>结果使用说明</h3><p class="note">PNG 和 SVG 图保存在 figures 文件夹，可放入课程论文或 PPT。逐步状态、观测、求解标志和误差保存在 raw 文件夹。</p><p class="note">超出可达范围时，约束方法可能保留明显的跟踪误差。这表示目标与限制之间存在冲突，不一定表示求解器失败。</p><p class="note">不同方法的可行集合不同，应结合跟踪误差、约束偏移、平稳性和计算代价一起分析。</p><p id="environment" class="note"></p><div class="links"><a href="https://www.diag.uniroma1.it/~labrob/pub/papers/ICRA13_RCM.pdf" target="_blank" rel="noopener">RCM 建模参考</a><a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html" target="_blank" rel="noopener">SLSQP 文档</a></div></div></div></section>
+</main>
+<script>
+/*__RESULT_DATA__*/
+const colors={tracking:'#2563EB',penalty:'#EA580C',hard:'#16A34A',smooth:'#9333EA'};
+const $=id=>document.getElementById(id);
+let scenario='arc',focus='smooth',index=0,playing=false,lastStamp=null,accumulator=0;
+const visible=new Set(Object.keys(DATA.methods));
+for(const [id,label] of Object.entries(DATA.scenario_labels)){const o=document.createElement('option');o.value=id;o.textContent=label;$('scenario').append(o);}
+for(const [id,m] of Object.entries(DATA.methods)){
+ const o=document.createElement('option');o.value=id;o.textContent=m.label;$('focus').append(o);
+ const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=true;check.dataset.method=id;
+ check.addEventListener('change',()=>{check.checked?visible.add(id):visible.delete(id);draw();});
+ const dot=document.createElement('span');dot.className='dot';dot.style.background=colors[id];
+ label.append(check,dot,document.createTextNode(m.label));$('legend').append(label);
+}
+$('focus').value=focus;
+const notes={arc:'平滑轨迹：比较同一目标下各方法的跟踪与切口约束。',noisy:'带噪轨迹：浅色点为定位观测，虚线为真实轨迹。所有方法使用相同观测，误差相对真实轨迹计算。',corners:'折线路径：转角处目标运动方向突变，可观察平滑项带来的缓冲和滞后。',unreachable:'超出可达范围：某些目标不能在当前位置、角度及RCM限制下到达。请同时观察约束和跟踪残差。'};
+const number=(x,d=3)=>Math.abs(x)<1e-5&&x!==0?x.toExponential(2):x.toFixed(d);
+function selected(){return DATA.scenarios[scenario];}
+function canvasSetup(id){const canvas=$(id),r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.font='12px "Microsoft YaHei",sans-serif';return {ctx,w:r.width,h:r.height};}
+function poly(ctx,points,map,stroke,width=1.5,dash=[]){if(!points.length)return;ctx.save();ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();points.forEach((p,i)=>{const [x,y]=map(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.restore();}
+function scene(){
+ const {ctx,w,h}=canvasSetup('scene'),s=selected();
+ const xs=[-.16,.16,...s.reference.map(p=>p[0])],xmin=Math.min(...xs)-.02,xmax=Math.max(...xs)+.02;
+ const ymin=-.2,ymax=.23,pad={l:44,r:14,t:28,b:34};
+ const scale=Math.min((w-pad.l-pad.r)/(xmax-xmin),(h-pad.t-pad.b)/(ymax-ymin));
+ const ox=pad.l+((w-pad.l-pad.r)-(xmax-xmin)*scale)/2,oy=pad.t;
+ const map=p=>[ox+(p[0]-xmin)*scale,oy+(p[1]-ymin)*scale];
+ const [x0,y0]=map([0,0]);
+ ctx.fillStyle='#edf5f1';ctx.fillRect(pad.l,y0,w-pad.l-pad.r,h-pad.b-y0);
+ ctx.strokeStyle='#b9cbc5';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y0);ctx.lineTo(w-pad.r,y0);ctx.stroke();
+ ctx.fillStyle='#60767c';ctx.fillText('体外',pad.l+4,pad.t+14);ctx.fillText('体内',pad.l+4,y0+17);
+ for(let mm=Math.ceil(xmin*1000/100)*100;mm<=xmax*1000;mm+=100){const [x,y]=map([mm/1000,ymax]);ctx.fillText(String(mm),x-10,h-13);}
+ for(let mm=-100;mm<=200;mm+=100){const [x,y]=map([xmin,mm/1000]);ctx.fillText(String(mm),5,y+4);}
+ ctx.fillText('x / mm',Math.max(pad.l,w-72),h-1);ctx.fillText('y / mm',5,14);
+ poly(ctx,s.reference,map,'#63747a',1.6,[5,4]);
+ if($('show-observed').checked){ctx.fillStyle='#8d9ca3';for(let i=0;i<s.observed.length;i+=2){const p=map(s.observed[i]);ctx.fillRect(p[0]-1,p[1]-1,2,2);}}
+ for(const r of s.runs){if(!visible.has(r.method))continue;
+  poly(ctx,r.tips.slice(0,index+1),map,colors[r.method],r.method===focus?2.4:1.1);
+  const b=map(r.base[index]),tip=map(r.tips[index]);ctx.save();ctx.globalAlpha=r.method===focus?1:.35;ctx.strokeStyle=colors[r.method];ctx.lineWidth=r.method===focus?5:2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(...tip);ctx.stroke();ctx.fillStyle=colors[r.method];ctx.beginPath();ctx.arc(...tip,r.method===focus?5:3,0,2*Math.PI);ctx.fill();ctx.restore();
+ }
+ ctx.fillStyle='#17333b';ctx.beginPath();ctx.arc(x0,y0,5,0,2*Math.PI);ctx.fill();ctx.fillText('切口',x0+9,y0-9);
+ const target=map(s.reference[index]);ctx.strokeStyle='#17333b';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(...target,6,0,2*Math.PI);ctx.stroke();
+}
+function chart(id,key){
+ const {ctx,w,h}=canvasSetup(id),s=selected(),runs=s.runs.filter(r=>visible.has(r.method));
+ const left=45,right=12,top=12,bottom=28,maxValue=Math.max(.01,...runs.flatMap(r=>r[key]))*1.08;
+ const map=p=>[left+(w-left-right)*p[0]/DATA.config.duration_s,h-bottom-(h-top-bottom)*p[1]/maxValue];
+ ctx.fillStyle='#60767c';ctx.strokeStyle='#e3ebe8';ctx.lineWidth=1;
+ for(let i=0;i<=3;i++){const v=maxValue*i/3,[x,y]=map([0,v]);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(v<.1?v.toFixed(3):v.toFixed(1),2,y+4);}
+ for(let i=0;i<=4;i++){const t=DATA.config.duration_s*i/4;const [x,y]=map([t,0]);ctx.fillText(t.toFixed(1),x-8,h-8);}ctx.fillText('s',w-10,h-8);
+ for(const r of runs){poly(ctx,r[key].map((v,i)=>[s.time[i],v]),map,colors[r.method],r.method===focus?2.2:1.2);}
+ const [x]=map([s.time[index],0]);ctx.strokeStyle='#768c91';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();ctx.setLineDash([]);
+}
+function draw(){scene();chart('tracking-chart','tracking_mm');chart('rcm-chart','rcm_mm');$('timeline').value=index;$('time').textContent=selected().time[index].toFixed(2)+' / '+DATA.config.duration_s.toFixed(2)+' s';const r=selected().runs.find(r=>r.method===focus);$('pose-status').textContent=`${DATA.methods[focus].label} · 第 ${index} 步${r.accepted[index]?'':' · 求解被拒绝，保持上一姿态'}`;}
+function table(){const body=$('metrics');body.replaceChildren();for(const r of selected().runs){const m=r.metrics,tr=document.createElement('tr');if(r.method===focus)tr.className='selected';const cells=[DATA.methods[r.method].label,number(m.tracking_rmse_mm),number(m.rcm_max_mm),number(m.velocity_change_rms_index,5),number(m.solve_mean_ms),m.rejected_steps];cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.style.color=colors[r.method];tr.append(td);});body.append(tr);}}
+function setScenario(){scenario=$('scenario').value;index=0;playing=false;$('play').textContent='播放';accumulator=0;$('timeline').max=selected().time.length-1;$('scenario-note').textContent=notes[scenario];$('figure').src=`figures/${scenario}.png`;$('figure-link').href=`figures/${scenario}.png`;table();draw();}
+$('scenario').addEventListener('change',setScenario);
+$('focus').addEventListener('change',()=>{focus=$('focus').value;if(!visible.has(focus)){visible.add(focus);document.querySelector(`input[data-method="${focus}"]`).checked=true;}table();draw();});
+$('play').addEventListener('click',()=>{if(index>=selected().time.length-1)index=0;playing=!playing;$('play').textContent=playing?'暂停':'播放';lastStamp=null;});
+$('rewind').addEventListener('click',()=>{index=0;playing=false;accumulator=0;$('play').textContent='播放';draw();});
+$('timeline').addEventListener('input',()=>{index=Number($('timeline').value);playing=false;$('play').textContent='播放';draw();});
+$('show-observed').addEventListener('change',draw);
+function animate(stamp){if(playing){if(lastStamp!==null)accumulator+=Math.min((stamp-lastStamp)/1000,.1)*Number($('speed').value);let changed=false;while(accumulator>=DATA.config.dt_s&&index<selected().time.length-1){index++;accumulator-=DATA.config.dt_s;changed=true;}if(changed)draw();if(index===selected().time.length-1){playing=false;$('play').textContent='播放';accumulator=0;}}lastStamp=stamp;requestAnimationFrame(animate);}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+for(const [method,m] of Object.entries(DATA.methods)){const rows=DATA.repetitions.filter(r=>r.method===method);if(!rows.length)continue;const vals=rows.map(r=>r.tracking_rmse_mm),mu=mean(vals),std=Math.sqrt(vals.reduce((a,v)=>a+(v-mu)**2,0)/(vals.length-1));const tr=document.createElement('tr');[m.label,rows.length,`${mu.toFixed(4)} ± ${std.toFixed(4)}`,mean(rows.map(r=>r.velocity_change_rms_index)).toFixed(5)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});$('repeat-metrics').append(tr);}
+if(!DATA.sweep.length){$('sweep-img').hidden=true;$('quick-note').textContent='当前为快速运行，尚未执行重复实验与参数扫描。完整运行后可查看。';}
+$('environment').textContent=`Python ${DATA.metadata.python.split(' ')[0]} · SciPy ${DATA.metadata.versions.scipy} · 随机种子 ${DATA.config.seed} · 步长 ${DATA.config.dt_s} s。生成时间 ${DATA.metadata.created_utc}（UTC）。`;
+new ResizeObserver(()=>draw()).observe($('scene'));
+setScenario();requestAnimationFrame(animate);
+</script></body></html>
